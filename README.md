@@ -17,8 +17,8 @@ Built with NestJS and MongoDB. A Next.js frontend is planned on top of it: the s
 
 ## Stack
 
-**API:** NestJS, TypeScript, MongoDB 8, Mongoose, JWT, Argon2, class-validator, `@nestjs/event-emitter`  
-**Frontend:** Next.js, React, Tailwind CSS  
+**API:** NestJS, TypeScript, Mongoose
+**Frontend:** Next.js, React  
 **Tooling:** pnpm workspaces, oxlint, Prettier
 
 ## How it works

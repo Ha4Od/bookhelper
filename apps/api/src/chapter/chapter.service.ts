@@ -134,7 +134,7 @@ export class ChapterService {
   }
 
   async delete(id: MongoId, userId: MongoId): Promise<void> {
-    let chapter = await this.getChapterDocument(id, userId);
+    const chapter = await this.getChapterDocument(id, userId);
     await this.chapterModel
       .findByIdAndDelete(id)
       .orFail(new NotFoundException(NOT_FOUND));
@@ -164,14 +164,18 @@ export class ChapterService {
     const chapterRes: string[] = chapters.map((chapter) => {
       return chapter.id;
     });
+    if (chapters.length !== chapterIds.length) {
+      throw new NotFoundException(
+        new ConflictException('List of chapters is not valid'),
+      );
+    }
     chapterRes.forEach((chapterId) => {
       if (!chapterIds.includes(chapterId)) {
-        throw new NotFoundException(ConflictException);
+        throw new NotFoundException(
+          new ConflictException('List of chapters is not valid'),
+        );
       }
     });
-    if (chapters.length !== chapterIds.length) {
-      throw new NotFoundException(ConflictException);
-    }
 
     await this.chapterModel.bulkWrite(
       this.getOperationUpdate(chapterIds, bookId, -1),

@@ -58,6 +58,7 @@ export class ChapterController {
   }
 
   @Put('order')
+  @HttpCode(HttpStatus.NO_CONTENT)
   async updateChapterList(
     @Query('bookId', ParseObjectIdPipe) bookId: MongoId,
     @CurrentUser() userId: string,

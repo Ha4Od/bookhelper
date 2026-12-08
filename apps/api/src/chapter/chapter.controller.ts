@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { ChapterService } from './chapter.service';
@@ -17,6 +18,7 @@ import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { UpdateChapterDto } from './dto/update-chapter.dto';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { MongoId } from '../common/mongo-id-type';
+import { UpdateChaptersListDto } from './dto/update-chapters-list.dto';
 
 @Controller('chapter')
 export class ChapterController {
@@ -53,6 +55,15 @@ export class ChapterController {
     @CurrentUser() userId: string,
   ): Promise<ChapterDto> {
     return this.chapterService.update(id, dto, userId);
+  }
+
+  @Put('order')
+  async updateChapterList(
+    @Query('bookId', ParseObjectIdPipe) bookId: MongoId,
+    @CurrentUser() userId: string,
+    @Body() dto: UpdateChaptersListDto,
+  ): Promise<void> {
+    await this.chapterService.updateChaptersOrder(dto.chapters, bookId, userId);
   }
 
   @Delete(':id')

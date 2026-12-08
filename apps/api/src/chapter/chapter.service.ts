@@ -1,6 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import mongoose, { Model } from 'mongoose';
+import mongoose, { AnyBulkWriteOperation, Model } from 'mongoose';
 import { Chapter, ChapterDocument } from './chapter.schema';
 import { CreateChapterDto } from './dto/create-chapter.dto';
 import { OnEvent } from '@nestjs/event-emitter';
@@ -105,6 +109,7 @@ export class ChapterService {
     if (text !== undefined) {
       wordCount = countWords(text);
     }
+
     const updatedChapter = toChapterDto(
       await this.chapterModel
         .findByIdAndUpdate(
@@ -122,16 +127,59 @@ export class ChapterService {
         )
         .orFail(new NotFoundException(NOT_FOUND)),
     );
-    await this.updateBookCounts(chapter.bookId);
+    if (wordCount !== undefined) {
+      await this.updateBookCounts(chapter.bookId);
+    }
     return updatedChapter;
   }
 
   async delete(id: MongoId, userId: MongoId): Promise<void> {
-    const chapter = await this.getChapterDocument(id, userId);
+    let chapter = await this.getChapterDocument(id, userId);
     await this.chapterModel
       .findByIdAndDelete(id)
       .orFail(new NotFoundException(NOT_FOUND));
     await this.updateBookCounts(chapter.bookId);
+  }
+
+  private getOperationUpdate(
+    chapterIds: MongoId[],
+    bookId: MongoId,
+    multiplier: number,
+  ): AnyBulkWriteOperation<Chapter>[] {
+    return chapterIds.map((chapterId, index) => ({
+      updateOne: {
+        filter: { _id: chapterId, bookId: bookId },
+        update: { order: (index + 1) * multiplier },
+      },
+    }));
+  }
+
+  async updateChaptersOrder(
+    chapterIds: string[],
+    bookId: MongoId,
+    userId: MongoId,
+  ): Promise<void> {
+    await this.bookService.findById(bookId, userId);
+    const chapters = await this.chapterModel.find({ bookId }).select('_id');
+    const chapterRes: string[] = chapters.map((chapter) => {
+      return chapter.id;
+    });
+    chapterRes.forEach((chapterId) => {
+      if (!chapterIds.includes(chapterId)) {
+        throw new NotFoundException(ConflictException);
+      }
+    });
+    if (chapters.length !== chapterIds.length) {
+      throw new NotFoundException(ConflictException);
+    }
+
+    await this.chapterModel.bulkWrite(
+      this.getOperationUpdate(chapterIds, bookId, -1),
+    );
+
+    await this.chapterModel.bulkWrite(
+      this.getOperationUpdate(chapterIds, bookId, 1),
+    );
   }
 
   @OnEvent(BOOK_DELETED, { suppressErrors: false })

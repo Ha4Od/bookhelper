@@ -165,15 +165,11 @@ export class ChapterService {
       return chapter.id;
     });
     if (chapters.length !== chapterIds.length) {
-      throw new NotFoundException(
-        new ConflictException('List of chapters is not valid'),
-      );
+      throw new ConflictException('List of chapters is not valid');
     }
     chapterRes.forEach((chapterId) => {
       if (!chapterIds.includes(chapterId)) {
-        throw new NotFoundException(
-          new ConflictException('List of chapters is not valid'),
-        );
+        throw new ConflictException('List of chapters is not valid');
       }
     });
 

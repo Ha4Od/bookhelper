@@ -20,9 +20,4 @@ export class CreateChapterDto {
   @IsOptional()
   @IsString()
   text?: string;
-
-  @IsNotEmpty()
-  @IsInt()
-  @Min(1)
-  order: number;
 }

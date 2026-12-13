@@ -18,6 +18,7 @@ import { countWords } from '../common/word-count';
 import { NOT_FOUND } from '../common/not-found-error';
 import { toChapterFrontDto } from './chapter.list-item.mapper';
 import { BookChaptersInfo } from '../book/book-chapters-info.type';
+import { LIST_NOT_VALID } from '../common/not-valid-error';
 
 @Injectable()
 export class ChapterService {
@@ -56,8 +57,18 @@ export class ChapterService {
   }
 
   async create(dto: CreateChapterDto, userId: MongoId): Promise<ChapterDto> {
-    const { title, bookId, text, order } = dto;
+    const { title, bookId, text } = dto;
     await this.bookService.findById(dto.bookId, userId);
+    const chapterOrders = await this.chapterModel
+      .find({ bookId })
+      .sort({ order: -1 })
+      .select('order');
+    let order;
+    if (chapterOrders.length > 0) {
+      order = chapterOrders[0].order + 1;
+    } else {
+      order = 1;
+    }
     const chapter = toChapterDto(
       await this.chapterModel.create({
         title,
@@ -104,7 +115,7 @@ export class ChapterService {
     userId: MongoId,
   ): Promise<ChapterDto> {
     const chapter = await this.getChapterDocument(id, userId);
-    const { title, order, text } = dto;
+    const { title, text } = dto;
     let wordCount: number | undefined;
     if (text !== undefined) {
       wordCount = countWords(text);
@@ -116,7 +127,6 @@ export class ChapterService {
           id,
           {
             title,
-            order,
             text,
             wordCount: wordCount,
           },
@@ -165,11 +175,11 @@ export class ChapterService {
       return chapter.id;
     });
     if (chapters.length !== chapterIds.length) {
-      throw new ConflictException('List of chapters is not valid');
+      throw new ConflictException(LIST_NOT_VALID);
     }
     chapterRes.forEach((chapterId) => {
       if (!chapterIds.includes(chapterId)) {
-        throw new ConflictException('List of chapters is not valid');
+        throw new ConflictException(LIST_NOT_VALID);
       }
     });
 

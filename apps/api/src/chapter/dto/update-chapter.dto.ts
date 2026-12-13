@@ -9,9 +9,4 @@ export class UpdateChapterDto {
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
   text?: string;
-
-  @ValidateIf((_, value) => value !== undefined)
-  @IsInt()
-  @Min(1)
-  order?: number;
 }

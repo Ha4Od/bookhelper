@@ -64,9 +64,11 @@ describe('ChapterService', () => {
 
     chapterModelMock.find.mockReturnValue({
       select: jest.fn().mockResolvedValue(
-        chapterIds.map((chapter) => {
-          return { id: chapter };
-        }),
+        chapterIds
+          .map((chapter) => {
+            return { id: chapter };
+          })
+          .reverse(),
       ),
     });
 
@@ -119,18 +121,13 @@ describe('ChapterService', () => {
   });
 
   it.each([
-    ['one less list', [chapterIds[0], chapterIds[1]], ConflictException],
-    [
-      'one extra',
-      [...chapterIds, new Types.ObjectId().toHexString()],
-      ConflictException,
-    ],
+    ['one less list', [chapterIds[0], chapterIds[1]]],
+    ['one extra', [...chapterIds, new Types.ObjectId().toHexString()]],
     [
       'one wrong one',
       [chapterIds[0], chapterIds[1], new Types.ObjectId().toHexString()],
-      ConflictException,
     ],
-  ])('wrong chapter list: %s', async (_name, numbers, expected) => {
+  ])('wrong chapter list: %s', async (_name, numbers) => {
     bookServiceMock.findById.mockReturnValue(true);
 
     chapterModelMock.find.mockReturnValue({
@@ -140,7 +137,7 @@ describe('ChapterService', () => {
         }),
       ),
     });
-    ``;
+
     await expect(
       service.updateChaptersOrder(numbers, bookId, userId),
     ).rejects.toThrow(ConflictException);

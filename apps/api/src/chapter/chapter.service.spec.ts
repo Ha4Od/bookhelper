@@ -75,6 +75,47 @@ describe('ChapterService', () => {
     expect(chapterModelMock.bulkWrite).toHaveBeenCalledTimes(2);
 
     expect(chapterModelMock.find).toHaveBeenCalled();
+    expect(chapterModelMock.bulkWrite).toHaveBeenNthCalledWith(1, [
+      {
+        updateOne: {
+          filter: { _id: chapterIds[0], bookId },
+          update: { order: -1 },
+        },
+      },
+      {
+        updateOne: {
+          filter: { _id: chapterIds[1], bookId },
+          update: { order: -2 },
+        },
+      },
+      {
+        updateOne: {
+          filter: { _id: chapterIds[2], bookId },
+          update: { order: -3 },
+        },
+      },
+    ]);
+
+    expect(chapterModelMock.bulkWrite).toHaveBeenNthCalledWith(2, [
+      {
+        updateOne: {
+          filter: { _id: chapterIds[0], bookId },
+          update: { order: 1 },
+        },
+      },
+      {
+        updateOne: {
+          filter: { _id: chapterIds[1], bookId },
+          update: { order: 2 },
+        },
+      },
+      {
+        updateOne: {
+          filter: { _id: chapterIds[2], bookId },
+          update: { order: 3 },
+        },
+      },
+    ]);
   });
 
   it.each([
@@ -99,7 +140,7 @@ describe('ChapterService', () => {
         }),
       ),
     });
-
+    ``;
     await expect(
       service.updateChaptersOrder(numbers, bookId, userId),
     ).rejects.toThrow(ConflictException);

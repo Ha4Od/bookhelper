@@ -23,7 +23,7 @@ describe('AuthController (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
-    await cleanDb(app, User.name);
+    await cleanDb(app);
   });
 
   it('/auth/register 1 (POST)', async () => {

@@ -22,7 +22,7 @@ describe('BookController (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
-    await cleanDb(app, Book.name);
+    await cleanDb(app);
   });
 
   it('/book (GET)', () => {

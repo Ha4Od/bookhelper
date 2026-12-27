@@ -3,18 +3,14 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
-import { disconnect, Types } from 'mongoose';
-import { user1, user2, book1, book2 } from './e2e.test.constants';
-import { cleanDb } from './clean-db';
-import { User } from '../src/user/user.schema';
+import { user1, user2, user3 } from './e2e.test.constants';
+import { createApp } from './create-app';
+import { closeApp } from './close-app';
 
 describe('AuthController (e2e)', () => {
   let app: INestApplication<App>;
 
   let userId1;
-  let userId2;
-  let bookId1;
-  let bookId2;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -22,36 +18,52 @@ describe('AuthController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
-    await cleanDb(app);
+    await createApp(app);
   });
 
-  it('/auth/register 1 (POST)', async () => {
+  it('/auth/register 2 (POST) - FAIL(400 Bad Request(short password)', async () => {
     return request(app.getHttpServer())
+      .post('/auth/register')
+      .send(user2)
+      .expect(400);
+  });
+
+  it('/auth/register 3 (POST) - FAIL(409 Conflict(email 2. time))', async () => {
+    await request(app.getHttpServer())
+      .post('/auth/register')
+      .send(user1)
+      .expect(201);
+    return request(app.getHttpServer())
+      .post('/auth/register')
+      .send(user3)
+      .expect(409);
+  });
+
+  it('/login (POST) - SUCCESS', async () => {
+    await request(app.getHttpServer())
       .post('/auth/register')
       .send(user1)
       .expect(201)
       .then(({ body }: request.Response) => {
         userId1 = body._id;
       });
-  });
 
-  it('/auth/register 2 (POST)', async () => {
-    return request(app.getHttpServer())
-      .post('/auth/register')
-      .send(user2)
-      .expect(201)
+    const agent = request.agent(app.getHttpServer());
+    await agent
+      .post('/auth/login')
+      .send({
+        email: user1.email,
+        password: user1.password,
+      })
+      .expect(200)
       .then(({ body }: request.Response) => {
-        userId2 = body._id;
+        expect(body).toBeDefined();
       });
-  });
-  //
-  // it('/login (POST)', () => {});
-  //
-  // it('/:id (DELETE)', async () => {});
 
-  afterEach(async () => {
-    await app.close();
-    await disconnect();
+    await agent.get('/book').expect(200);
+  });
+
+  afterAll(async () => {
+    await closeApp(app);
   });
 });

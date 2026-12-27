@@ -19,8 +19,8 @@ export async function cleanDb(app: INestApplication) {
   const bookModel = app.get<Model<Book>>(getModelToken(Book.name));
   await bookModel.deleteMany({});
 
-  const charachterModel = app.get<Model<Character>>(
+  const characterModel = app.get<Model<Character>>(
     getModelToken(Character.name),
   );
-  await charachterModel.deleteMany({});
+  await characterModel.deleteMany({});
 }

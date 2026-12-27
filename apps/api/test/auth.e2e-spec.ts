@@ -6,19 +6,22 @@ import { AppModule } from '../src/app.module';
 import { user1, user2, user3 } from './e2e.test.constants';
 import { createApp } from './create-app';
 import { closeApp } from './close-app';
+import { cleanDb } from './clean-db';
 
 describe('AuthController (e2e)', () => {
   let app: INestApplication<App>;
 
-  let userId1;
-
-  beforeEach(async () => {
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
     await createApp(app);
+  });
+
+  beforeEach(async () => {
+    await cleanDb(app);
   });
 
   it('/auth/register 2 (POST) - FAIL(400 Bad Request(short password)', async () => {
@@ -43,10 +46,7 @@ describe('AuthController (e2e)', () => {
     await request(app.getHttpServer())
       .post('/auth/register')
       .send(user1)
-      .expect(201)
-      .then(({ body }: request.Response) => {
-        userId1 = body._id;
-      });
+      .expect(201);
 
     const agent = request.agent(app.getHttpServer());
     await agent

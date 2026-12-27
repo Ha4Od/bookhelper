@@ -12,11 +12,6 @@ export async function createTestData(
   app: INestApplication,
   agent: request.Agent,
 ): Promise<{ bookId: string; chapterIds: string[] }> {
-  let bookId1;
-  let chapterId1;
-  let chapterId2;
-  let chapterId3;
-
   await request(app.getHttpServer())
     .post('/auth/register')
     .send(user1)

@@ -10,19 +10,24 @@ import { Model } from 'mongoose';
 import { Chapter } from '../src/chapter/chapter.schema';
 import { getModelToken } from '@nestjs/mongoose';
 import { Character } from '../src/character/character.schema';
+import { cleanDb } from './clean-db';
 
 describe('BookController (e2e)', () => {
   let app: INestApplication<App>;
 
   let bookId1: string;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
     await createApp(app);
+  });
+
+  beforeEach(async () => {
+    await cleanDb(app);
   });
 
   it('/book (GET)', () => {
@@ -57,7 +62,7 @@ describe('BookController (e2e)', () => {
         bookId1 = body._id;
       });
     await agent.post('/chapter').send(chapter1(bookId1)).expect(201);
-    await agent.post('/character').send(character1(bookId1));
+    await agent.post('/character').send(character1(bookId1)).expect(201);
     await agent.delete('/book/' + bookId1).expect(204);
 
     const chapterModel = app.get<Model<Chapter>>(getModelToken(Chapter.name));

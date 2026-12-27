@@ -1,10 +1,8 @@
 import {
-  IsInt,
   IsMongoId,
   IsNotEmpty,
   IsOptional,
   IsString,
-  Min,
   MinLength,
 } from 'class-validator';
 

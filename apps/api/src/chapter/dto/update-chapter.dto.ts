@@ -1,4 +1,4 @@
-import { IsInt, IsString, Min, MinLength, ValidateIf } from 'class-validator';
+import { IsString, MinLength, ValidateIf } from 'class-validator';
 
 export class UpdateChapterDto {
   @ValidateIf((_, value) => value !== undefined)

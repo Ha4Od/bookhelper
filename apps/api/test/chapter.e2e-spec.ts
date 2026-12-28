@@ -68,7 +68,13 @@ describe('ChapterController (e2e)', () => {
 
     await agent.delete('/chapter/' + chapterIds[0]).expect(204);
 
-    await agent.get('/chapter').query({ bookId }).expect(200);
+    await agent
+      .get('/book/' + bookId)
+      .expect(200)
+      .then(({ body }: request.Response) => {
+        expect(body.chapterCount).toBe(2);
+        expect(body.wordCount).toBe(4);
+      });
   });
 
   afterAll(async () => {

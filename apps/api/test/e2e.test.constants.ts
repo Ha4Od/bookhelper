@@ -22,6 +22,13 @@ export const user3 = {
   nickname: 'John3',
 };
 
+export const user4 = {
+  name: 'John4',
+  email: 'dummy4@gmail.com',
+  password: 'dummy123123',
+  nickname: 'John4',
+};
+
 export const book1 = {
   title: 'Book1',
 };

@@ -5,12 +5,20 @@ import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { createApp } from './create-app';
 import { closeApp } from './close-app';
-import { book1, chapter1, character1, user1 } from './e2e.test.constants';
+import {
+  book1,
+  chapter1,
+  character1,
+  user1,
+  user2,
+  user4,
+} from './e2e.test.constants';
 import { Model } from 'mongoose';
 import { Chapter } from '../src/chapter/chapter.schema';
 import { getModelToken } from '@nestjs/mongoose';
 import { Character } from '../src/character/character.schema';
 import { cleanDb } from './clean-db';
+import { createTestData } from './create-test-data';
 
 describe('BookController (e2e)', () => {
   let app: INestApplication<App>;
@@ -34,6 +42,40 @@ describe('BookController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/book/' + bookId1)
       .expect(401);
+  });
+
+  it('book wrong user - FAIL', async () => {
+    const agent = request.agent(app.getHttpServer());
+    const { bookId, userId } = await createTestData(app, agent);
+
+    const agent2 = request.agent(app.getHttpServer());
+
+    await request(app.getHttpServer())
+      .post('/auth/register')
+      .send(user4)
+      .expect(201);
+
+    await agent2
+      .post('/auth/login')
+      .send({
+        email: user4.email,
+        password: user4.password,
+      })
+      .expect(200)
+      .then(({ body }: request.Response) => {
+        expect(body).toBeDefined();
+      });
+
+    await agent2.get(`/book/` + bookId).expect(404);
+
+    await agent
+      .get(`/book/` + bookId)
+      .expect(200)
+      .then(({ body }: request.Response) => {
+        expect(body).toBeDefined();
+        expect(body._id).toBe(bookId);
+        expect(body.userId).toBe(userId);
+      });
   });
 
   it('/book/:id (DELETE)', async () => {

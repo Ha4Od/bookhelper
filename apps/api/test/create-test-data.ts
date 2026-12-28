@@ -11,8 +11,8 @@ import {
 export async function createTestData(
   app: INestApplication,
   agent: request.Agent,
-): Promise<{ bookId: string; chapterIds: string[] }> {
-  await request(app.getHttpServer())
+): Promise<{ bookId: string; chapterIds: string[]; userId: string }> {
+  const user1Res = await request(app.getHttpServer())
     .post('/auth/register')
     .send(user1)
     .expect(201);
@@ -49,5 +49,6 @@ export async function createTestData(
       chapter2Res.body._id,
       chapter3Res.body._id,
     ],
+    userId: user1Res.body._id,
   };
 }

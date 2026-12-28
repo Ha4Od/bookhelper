@@ -68,6 +68,13 @@ describe('BookController (e2e)', () => {
 
     await agent2.get(`/book/` + bookId).expect(404);
 
+    await agent2
+      .patch(`/book/` + bookId)
+      .send({ title: 'BookTitle' })
+      .expect(404);
+
+    await agent2.delete(`/book/` + bookId).expect(404);
+
     await agent
       .get(`/book/` + bookId)
       .expect(200)
@@ -75,6 +82,7 @@ describe('BookController (e2e)', () => {
         expect(body).toBeDefined();
         expect(body._id).toBe(bookId);
         expect(body.userId).toBe(userId);
+        expect(body.title).toBe(book1.title);
       });
   });
 

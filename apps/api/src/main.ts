@@ -7,6 +7,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
   app.use(cookieParser());
+  app.enableCors({ origin: config.getOrThrow('FRONT_URL'), credentials: true });
   await app.listen(config.getOrThrow('PORT'));
 }
 void bootstrap();

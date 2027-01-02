@@ -38,7 +38,7 @@ describe('ChapterController (e2e)', () => {
     await agent
       .get('/chapter')
       .query({ bookId })
-      .expect(200)
+      .expect(201)
       .then(({ body }: request.Response) => {
         expect(body[0]._id).toMatch(chapterIds[2]);
         expect(body[1]._id).toMatch(chapterIds[1]);

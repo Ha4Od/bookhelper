@@ -1,13 +1,13 @@
 import { INestApplication } from '@nestjs/common';
 import { User } from '../src/user/user.schema';
-import { Model } from 'mongoose';
-import { getModelToken } from '@nestjs/mongoose';
+import { Connection, Model } from 'mongoose';
+import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
 import { Book } from '../src/book/book.schema';
 import { Chapter } from '../src/chapter/chapter.schema';
 import { Character } from '../src/character/character.schema';
 
 export async function cleanDb(app: INestApplication) {
-  if (process.env.MONGODB_URI !== 'mongodb://localhost:27017/bookhelper-test') {
+  if (app.get<Connection>(getConnectionToken()).name !== 'bookhelper-test') {
     throw new Error('This is not test DB');
   }
   const userModel = app.get<Model<User>>(getModelToken(User.name));
